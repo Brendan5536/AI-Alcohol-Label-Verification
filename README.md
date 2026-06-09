@@ -29,7 +29,7 @@ Open: `http://127.0.0.1:8001`
 
 The backend is a simple FastAPI app. The frontend is plain HTML/CSS/JS served from `static/`. Gemini is used for image/text extraction, and the app compares extracted values against expected values with simple fuzzy matching plus stricter warning-text validation.
 
-Tools used: FastAPI, Google Gemini, vanilla HTML/CSS/JS, Docker, and Cloud Run.
+Tools used: FastAPI, Google Gemini, vanilla HTML/CSS/JS, Docker, Cloud Run for deployment; Codex, Antigravity 2.0 and Claude Code for development. 
 
 ## Decision Trade-Offs
 
