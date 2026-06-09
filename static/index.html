@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TTB Alcohol Label Review</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <main class="app-shell">
+        <header class="app-header">
+            <div>
+                <!--<div class="eyebrow">Compliance workspace</div>-->
+                <h1>TTB Label Review</h1>
+                <p>Automated alcohol label compliance review. </p>
+            </div>
+            <div class="header-mark" aria-hidden="true">
+                <i data-lucide="shield-check"></i>
+            </div>
+        </header>
+
+        <div class="tabs-container" role="tablist" aria-label="Review mode">
+            <button class="tab-btn active" id="tab-individual" type="button">Individual Label</button>
+            <button class="tab-btn" id="tab-batch" type="button">Batch Processing</button>
+        </div>
+
+        <section id="view-individual" class="view-section active">
+            <div class="review-grid">
+                <section class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="step-label">Optional input</span>
+                            <h2>Expected Data</h2>
+                        </div>
+                        <div class="dropdown">
+                            <button class="compact-btn dropdown-toggle" id="scenario-dropdown-btn" type="button">
+                                Scenarios
+                                <i data-lucide="chevron-down"></i>
+                            </button>
+                            <div class="dropdown-menu hidden" id="scenario-menu">
+                                <button class="dropdown-item" id="scenario-perfect" type="button">Perfect Match</button>
+                                <button class="dropdown-item" id="scenario-slight" type="button">Slight
+                                    Mismatch</button>
+                                <button class="dropdown-item" id="scenario-major" type="button">Major Mismatch</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="subtitle">Paste application details or upload the application image to compare against the
+                        label.</p>
+
+                    <label class="field-label" for="expected-text">Application text</label>
+                    <textarea id="expected-text"
+                        placeholder="Brand Name: Example&#10;Class/Type: Straight Rye Whisky&#10;Alcohol Content: 45% ALC/VOL&#10;Net Contents: 750 ML"></textarea>
+
+                    <div class="divider"><span>or add image</span></div>
+
+                    <div class="drop-zone mini" id="expected-drop-zone">
+                        <i data-lucide="image" class="upload-icon-mini"></i>
+                        <div>
+                            <strong>Upload application image</strong>
+                            <p>Drop image here or browse</p>
+                        </div>
+                        <input type="file" id="expected-file" accept="image/*" hidden>
+                        <div id="expected-preview" class="hidden file-pill"></div>
+                    </div>
+                </section>
+
+                <section class="panel label-panel">
+                    <div class="panel-heading">
+                        <div>
+                            <span class="step-label">Required</span>
+                            <h2>Label Image <span class="required">*</span></h2>
+                        </div>
+                        <div class="dropdown">
+                            <button class="compact-btn dropdown-toggle" id="prefill-dropdown-btn" type="button">
+                                Prefill
+                                <i data-lucide="chevron-down"></i>
+                            </button>
+                            <div class="dropdown-menu hidden" id="prefill-menu">
+                                <button class="dropdown-item" id="prefill-sample-1" type="button">Sample Image
+                                    #1</button>
+                                <button class="dropdown-item" id="prefill-sample-2" type="button">Sample Image
+                                    #2</button>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="subtitle">Upload the actual bottle label image for extraction and warning review.</p>
+
+                    <div class="drop-zone large" id="label-drop-zone">
+                        <i data-lucide="upload-cloud" class="upload-icon"></i>
+                        <h3>Drop Label Here</h3>
+                        <p>or click to browse</p>
+                        <input type="file" id="label-file" accept="image/*" hidden>
+                        <img id="label-preview-img" class="preview-img hidden" src="" alt="Label Preview">
+                    </div>
+                </section>
+            </div>
+
+            <div class="action-row">
+                <button id="analyze-btn" class="primary-btn" type="button" disabled>
+                    <i data-lucide="scan-search"></i>
+                    Analyze Label
+                </button>
+            </div>
+        </section>
+
+        <section id="view-batch" class="view-section hidden">
+            <div class="batch-header">
+                <div>
+                    <div class="batch-title-row">
+                        <h2>Batch Processing</h2>
+                        <div class="batch-title-actions">
+                            <div class="dropdown">
+                                <button class="compact-btn dropdown-toggle" id="batch-prefill-btn" type="button">
+                                    Prefill
+                                    <i data-lucide="chevron-down"></i>
+                                </button>
+                                <div class="dropdown-menu hidden" id="batch-prefill-menu">
+                                    <button class="dropdown-item" id="batch-prefill-sample" type="button">Load Sample
+                                        Batch</button>
+                                </div>
+                            </div>
+                            <a class="compact-btn download-schema-btn" href="/samples/sample-batch.csv" download>
+                                <i data-lucide="download"></i>
+                                Sample CSV
+                            </a>
+                        </div>
+                    </div>
+                    <p class="subtitle">Upload a CSV of expected values and the matching label images.</p>
+                </div>
+                <button id="batch-submit-btn" class="btn primary" type="button" disabled>
+                    Submit Batch
+                    <i data-lucide="play"></i>
+                </button>
+            </div>
+
+            <div class="batch-controls">
+                <div class="panel">
+                    <span class="step-label">Step 1</span>
+                    <h3>Upload CSV</h3>
+                    <p class="subtitle">Parsed columns will autofill to the preview below.
+                    </p>
+                    <input type="file" id="batch-csv-input" accept=".csv" class="file-input" />
+                    <button class="btn secondary" onclick="document.getElementById('batch-csv-input').click()"
+                        type="button">
+                        <i data-lucide="file-spreadsheet"></i>
+                        Choose CSV
+                    </button>
+                </div>
+                <div class="panel">
+                    <span class="step-label">Step 2</span>
+                    <h3>Upload Images</h3>
+                    <p class="subtitle">Upload the label images referenced by filename in your CSV.</p>
+                    <input type="file" id="batch-images-input" accept="image/*,.zip" multiple class="file-input" />
+                    <button class="btn secondary" onclick="document.getElementById('batch-images-input').click()"
+                        type="button">
+                        <i data-lucide="images"></i>
+                        Choose Images
+                    </button>
+                </div>
+            </div>
+
+            <section class="panel table-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Application Data</h3>
+                        <p class="subtitle">Review expected values and the image filename each row should match.</p>
+                    </div>
+                </div>
+                <div class="table-scroll">
+                    <table class="editable-table" id="batch-table">
+                        <thead>
+                            <tr>
+                                <th>Img</th>
+                                <th>Image Filename</th>
+                                <th>Brand Name</th>
+                                <th>Class/Type</th>
+                                <th>Alcohol Content</th>
+                                <th>Net Contents</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="batch-table-body">
+                            <tr>
+                                <td colspan="7" class="empty-cell">No data uploaded yet. Load a CSV or use the prefill
+                                    menu.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="table-footer-actions">
+                    <button class="btn secondary add-row-btn" id="batch-add-row-btn" type="button">
+                        <i data-lucide="plus"></i>
+                        Add Row
+                    </button>
+                </div>
+            </section>
+
+            <section class="panel batch-images-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Uploaded Images</h3>
+                        <p class="subtitle">Rename uploaded images here to line them up with the application rows above.
+                        </p>
+                    </div>
+                </div>
+                <div id="batch-images-list" class="batch-images-list">
+                    <div class="empty-images">No images uploaded yet.</div>
+                </div>
+            </section>
+        </section>
+
+        <div id="batch-results-modal" class="modal hidden">
+            <div class="modal-backdrop" id="batch-results-backdrop"></div>
+            <div class="modal-content panel result-card">
+                <div class="result-header">
+                    <div>
+                        <h2>Batch Analysis Results</h2>
+                        <span id="batch-timer-display" class="hidden timer-text"></span>
+                    </div>
+                    <button id="close-batch-modal-btn" class="icon-btn" type="button" aria-label="Close batch results">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div id="batch-results-list" class="batch-results-list"></div>
+            </div>
+        </div>
+
+        <div id="results-modal" class="modal hidden">
+            <div class="modal-backdrop" id="modal-backdrop"></div>
+            <div class="modal-content panel result-card">
+                <div class="result-header">
+                    <div>
+                        <h2>Analysis Results</h2>
+                        <span id="timer-display" class="hidden timer-text"></span>
+                    </div>
+                    <div class="result-actions">
+                        <span id="overall-status" class="status-badge pending">Processing...</span>
+                        <button id="close-modal-btn" class="icon-btn" type="button" aria-label="Close results">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="comparison-table">
+                    <div class="table-header">
+                        <div>Field</div>
+                        <div>Expected</div>
+                        <div class="actual-header">
+                            <span>Actual</span>
+                            <button class="copy-btn" id="copy-all-actual" title="Copy all actual values" type="button"
+                                style="display:none;">
+                                <i data-lucide="copy" class="copy-icon"></i>
+                            </button>
+                        </div>
+                        <div>Status</div>
+                    </div>
+                    <div id="table-body" class="table-body"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="batch-progress-modal" class="modal hidden">
+            <div class="modal-backdrop"></div>
+            <div class="modal-content panel progress-card">
+                <h2>Processing Batch <span id="batch-progress-timer" class="timer-text">(0.0s)</span></h2>
+                <p class="subtitle" id="batch-progress-text">0 / 0 done</p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="batch-progress-fill"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
